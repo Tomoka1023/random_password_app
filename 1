@@ -1,0 +1,256 @@
+import tkinter as tk
+from tkinter import messagebox
+import string
+import secrets
+
+
+def generate_password():
+    try:
+        length = int(length_entry.get())
+    except ValueError:
+        messagebox.showerror("エラー", "文字数は数字で入力してください。")
+        return
+
+    if length <= 0:
+        messagebox.showerror("エラー", "文字数は1以上にしてください。")
+        return
+
+    letters = string.ascii_lowercase
+    if include_uppercase.get():
+        letters += string.ascii_uppercase
+    digits = string.digits
+    symbols = "!@#$%&*?"
+
+    if exclude_similar.get():
+        for ch in "OolI":
+            letters = letters.replace(ch, "")
+        for ch in "01":
+            digits = digits.replace(ch, "")
+
+    selected_sets = []
+
+    if use_letters.get():
+        selected_sets.append(letters)
+
+    if use_digits.get():
+        selected_sets.append(digits)
+
+    if use_symbols.get():
+        selected_sets.append(symbols)
+
+    if not selected_sets:
+        messagebox.showerror("エラー", "少なくとも1つはチェックを入れてください。")
+        return
+
+    if length < len(selected_sets):
+        messagebox.showerror(
+            "エラー",
+            f"文字数は最低でも {len(selected_sets)} 以上にしてください。"
+        )
+        return
+
+    password_chars = []
+
+    for char_set in selected_sets:
+        password_chars.append(secrets.choice(char_set))
+
+    all_chars = "".join(selected_sets)
+
+    for _ in range(length - len(password_chars)):
+        password_chars.append(secrets.choice(all_chars))
+
+    secrets.SystemRandom().shuffle(password_chars)
+
+    password = "".join(password_chars)
+    result_var.set(password)
+
+
+def copy_password():
+    password = result_var.get()
+
+    if not password:
+        messagebox.showwarning("確認", "コピーするパスワードがありません。")
+        return
+
+    root.clipboard_clear()
+    root.clipboard_append(password)
+    root.update()
+    messagebox.showinfo("コピー完了", "パスワードをコピーしました。")
+
+
+root = tk.Tk()
+root.title("パスワード生成アプリ")
+root.geometry("560x640")
+root.resizable(False, False)
+root.configure(bg="#ffeef4")
+
+main_frame = tk.Frame(root, bg="#ffeef4")
+main_frame.pack(pady=20)
+
+title_label = tk.Label(
+    main_frame,
+    text="☆パスワード生成アプリ☆",
+    font=("Arial", 20, "bold"),
+    bg="#ffeef4",
+    fg="#7a4e5d"
+)
+title_label.pack(pady=10)
+
+sub_label = tk.Label(
+    main_frame,
+    text="ふんわり安全パスワードを作ろう",
+    font=("Arial", 11),
+    bg="#ffeef4",
+    fg="#9a6b7b"
+)
+sub_label.pack(pady=(0, 12))
+
+length_label = tk.Label(
+    main_frame,
+    text="文字数",
+    font=("Arial", 13),
+    bg="#ffeef4",
+    fg="#7a4e5d"
+)
+length_label.pack(pady=(10, 3))
+
+length_entry = tk.Entry(
+    main_frame,
+    width=12, 
+    font=("Arial", 13), 
+    justify="center",
+    bg="#fffaff",
+    fg="#5c3d46",
+    relief="flat"
+)
+length_entry.pack(pady=5, ipady=6)
+length_entry.insert(0, "8")
+
+use_letters = tk.BooleanVar(value=True)
+use_digits = tk.BooleanVar(value=True)
+use_symbols = tk.BooleanVar(value=True)
+exclude_similar = tk.BooleanVar(value=False)
+include_uppercase = tk.BooleanVar(value=True)
+
+letters_check = tk.Checkbutton(
+    main_frame, 
+    text="英字を含める", 
+    variable=use_letters, 
+    font=("Arial", 13),
+    bg="#ffeef4",
+    fg="#7a4e5d",
+    activebackground="#ffeef4",
+    activeforeground="#7a4e5d",
+    selectcolor="#fffaff"
+)
+letters_check.pack(anchor="center", pady=4)
+
+uppercase_check = tk.Checkbutton(	
+    main_frame,	
+    text="大文字を含める",	
+    variable=include_uppercase,	
+    font=("Arial", 13),
+    bg="#ffeef4",
+    fg="#7a4e5d",
+    activebackground="#ffeef4",
+    activeforeground="#7a4e5d",
+    selectcolor="#fffaff"
+)
+uppercase_check.pack(anchor="center", pady=4)
+
+digits_check = tk.Checkbutton(
+    main_frame, 
+    text="数字を含める", 
+    variable=use_digits, 
+    font=("Arial", 13),
+    bg="#ffeef4",
+    fg="#7a4e5d",
+    activebackground="#ffeef4",
+    activeforeground="#7a4e5d",
+    selectcolor="#fffaff"
+)
+digits_check.pack(anchor="center", pady=4)
+
+symbols_check = tk.Checkbutton(
+    main_frame, 
+    text="記号を含める", 
+    variable=use_symbols, 
+    font=("Arial", 13),
+    bg="#ffeef4",
+    fg="#7a4e5d",
+    activebackground="#ffeef4",
+    activeforeground="#7a4e5d",
+    selectcolor="#fffaff"
+)
+symbols_check.pack(anchor="center", pady=4)
+
+similar_check = tk.Checkbutton(
+    main_frame,
+    text="似た文字を含めない（0,O,o,1,l,I など）",
+    variable=exclude_similar,
+    font=("Arial", 12),
+    bg="#ffeef4",
+    fg="#7a4e5d",
+    activebackground="#ffeef4",
+    activeforeground="#7a4e5d",
+    selectcolor="#fffaff"
+)
+similar_check.pack(anchor="center", pady=6)
+
+generate_button = tk.Button(
+    main_frame, 
+    text="パスワード生成", 
+    command=generate_password, 
+    width=20, 
+    font=("Arial", 14, "bold"),
+    bg="#f7bfd0",
+    fg="#6a3f4d",
+    activebackground="#f3aac2",
+    activeforeground="#6a3f4d",
+    relief="flat",
+    bd=0,
+    padx=10,
+    pady=8
+)
+generate_button.pack(pady=18)
+
+result_label = tk.Label(
+    main_frame,
+    text="生成結果",
+    font=("Arial", 13),
+    bg="#ffeef4",
+    fg="#7a4e5d"
+)
+result_label.pack(pady=(10, 3))
+
+result_var = tk.StringVar()
+result_entry = tk.Entry(
+    main_frame, 
+    textvariable=result_var, 
+    width=30, 
+    font=("Arial", 14), 
+    justify="center",
+    bg="#fffaff",
+    fg="#5c3d46",
+    relief="flat"
+)
+result_entry.pack(pady=5, ipady=8)
+
+copy_button = tk.Button(
+    main_frame, 
+    text="コピー", 
+    command=copy_password, 
+    width=20, 
+    font=("Arial", 14, "bold"),
+     bg="#f9d8e4",
+    fg="#6a3f4d",
+    activebackground="#f4c4d5",
+    activeforeground="#6a3f4d",
+    relief="flat",
+    bd=0,
+    padx=10,
+    pady=8
+)
+copy_button.pack(pady=15)
+
+root.mainloop()
